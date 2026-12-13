@@ -1,0 +1,55 @@
+
+name: Build REDLINE for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'electron/**'
+      - 'tests/**'
+      - 'CHANGELOG-*.md'
+      - 'assets/**'
+      - 'package.json'
+      - 'vite.config.js'
+      - 'index.html'
+      - 'README.md'
+      - '.github/workflows/build-windows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Verify animation dependency versions
+        run: npm ls framer-motion motion-dom motion-utils
+
+      - name: Build Windows executable
+        run: npm run dist:win
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: REDLINE-Performance-Windows
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 14
